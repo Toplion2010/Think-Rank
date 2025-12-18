@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель викторины</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #dbeafe 50%, #bfdbfe 100%);
+            min-height: 100vh;
+            padding: 20px;
+            font-size: 18px;
+            line-height: 1.6;
+            animation: gradientShift 15s ease infinite;
+            background-size: 200% 200%;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.98);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            animation: fadeInUp 0.6s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-size: 42px;
+            margin-bottom: 25px;
+            background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        h2 {
+            font-size: 30px;
+            margin: 25px 0 20px;
+            color: #2d3748;
+            font-weight: 600;
+        }
+
+        h3 {
+            font-size: 24px;
+            margin: 20px 0 15px;
+            color: #4a5568;
+            font-weight: 600;
+        }
+
+        button {
+            background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            margin: 5px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            box-shadow: 0 4px 15px rgba(14, 165, 233, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(14, 165, 233, 0.6);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.danger {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            box-shadow: 0 4px 15px rgba(245, 87, 108, 0.4);
+        }
+
+        button.danger:hover {
+            box-shadow: 0 6px 20px rgba(245, 87, 108, 0.6);
+        }
+
+        button.secondary {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #4a5568;
+            box-shadow: 0 4px 15px rgba(168, 237, 234, 0.4);
+        }
+
+        button.secondary:hover {
+            box-shadow: 0 6px 20px rgba(168, 237, 234, 0.6);
+        }
+
+        button.small {
+            padding: 8px 16px;
+            font-size: 16px;
+            border-radius: 8px;
+        }
+
+        input, select {
+            padding: 14px 18px;
+            font-size: 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            margin: 5px 0;
+            width: 100%;
+            max-width: 400px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #0ea5e9;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 8px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 50px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-group {
+            margin: 25px 0;
+        }
+
+        .teams-list, .categories-list {
+            list-style: none;
+            margin: 15px 0;
+        }
+
+        .teams-list li, .categories-list li {
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            padding: 16px 20px;
+            margin: 10px 0;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 18px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .teams-list li:hover, .categories-list li:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .score-input-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 15px 0;
+            padding: 12px;
+            background: #f7fafc;
+            border-radius: 12px;
+        }
+
+        .score-input-row label {
+            flex: 1;
+            margin: 0;
+        }
+
+        .score-input-row input {
+            width: 110px;
+            margin: 0;
+        }
+
+        .score-input-row .btn-group {
+            display: flex;
+            gap: 6px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin: 20px 0;
+            font-size: 18px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        th, td {
+            padding: 18px 20px;
+            text-align: left;
+        }
+
+        th {
+            background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 16px;
+            letter-spacing: 0.5px;
+        }
+
+        tr {
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        tr:nth-child(even) {
+            background: #f7fafc;
+        }
+
+        tr:hover {
+            background: #edf2f7;
+            transform: scale(1.01);
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .warning {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffe8a1 100%);
+            border: 2px solid #ffc107;
+            color: #856404;
+            padding: 18px 22px;
+            border-radius: 12px;
+            margin: 15px 0;
+            font-size: 18px;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(255, 193, 7, 0.2);
+        }
+
+        .section {
+            margin: 30px 0;
+            padding: 30px;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .history-entry {
+            background: white;
+            padding: 20px;
+            margin: 12px 0;
+            border-radius: 12px;
+            border-left: 5px solid #0ea5e9;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .history-entry:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        }
+
+        .projector-mode {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+            z-index: 2000;
+            padding: 60px;
+            overflow-y: auto;
+        }
+
+        .projector-mode.active {
+            display: block;
+        }
+
+        .projector-mode h1 {
+            font-size: 64px;
+            text-align: center;
+            margin-bottom: 50px;
+            color: white;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            -webkit-text-fill-color: white;
+        }
+
+        .projector-mode table {
+            font-size: 36px;
+            background: rgba(255, 255, 255, 0.98);
+        }
+
+        .projector-mode th, .projector-mode td {
+            padding: 30px;
+        }
+
+        .projector-mode .close-btn {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            font-size: 24px;
+            padding: 18px 36px;
+            z-index: 2001;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 25px 0;
+        }
+
+        .event-info {
+            background: linear-gradient(135deg, #e0f2fe 0%, #dbeafe 100%);
+            padding: 25px;
+            border-radius: 16px;
+            margin: 20px 0;
+            border: 1px solid #bae6fd;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.1);
+        }
+
+        .event-info p {
+            margin: 10px 0;
+            font-size: 18px;
+            color: #0c4a6e;
+        }
+
+        .round-selector {
+            margin: 25px 0;
+        }
+
+        .category-input {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin: 12px 0;
+        }
+
+        .category-input input {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+
+<div id="loginModal" class="modal active">
+    <div class="modal-content">
+        <h2>Вход</h2>
+        <div class="form-group">
+            <label>Пароль:</label>
+            <input type="password" id="loginPassword">
+        </div>
+        <button onclick="login()">Войти</button>
+        <div id="loginError" class="warning hidden">Неверный пароль</div>
+    </div>
+</div>
+
+<div class="container hidden" id="mainApp">
+    <h1>Админ-панель викторины</h1>
+
+    <div class="nav-buttons">
+        <button onclick="showSection('create')">Создать событие</button>
+        <button onclick="showSection('score')" id="btnScore" class="hidden">Ввод оценок</button>
+        <button onclick="showSection('standings')" id="btnStandings" class="hidden">Результаты</button>
+        <button onclick="showSection('settings')">Настройки</button>
+        <button onclick="logout()" class="danger">Выход</button>
+    </div>
+
+    <div id="sectionCreate" class="section">
+        <h2>Создать событие</h2>
+
+        <div class="form-group">
+            <label>Название события:</label>
+            <input type="text" id="eventName">
+        </div>
+
+        <div class="form-group">
+            <label>Количество раундов:</label>
+            <input type="number" id="roundsCount" min="1" value="1">
+        </div>
+
+        <div class="form-group">
+            <label>Добавить команду:</label>
+            <input type="text" id="teamName">
+            <button onclick="addTeam()">Добавить</button>
+        </div>
+
+        <ul id="teamsList" class="teams-list"></ul>
+
+        <button onclick="createQuizEvent()">Создать событие</button>
+        <div id="createWarning" class="warning hidden"></div>
+    </div>
+
+    <div id="sectionRounds" class="section hidden">
+        <h2>Настройка раундов</h2>
+        <div id="roundsSetup"></div>
+    </div>
+
+    <div id="sectionScore" class="section hidden">
+        <h2>Ввод оценок</h2>
+
+        <div id="eventInfoScore" class="event-info"></div>
+
+        <div class="form-group">
+            <label>Выбрать раунд:</label>
+            <select id="scoreRoundSelect" onchange="updateScoreForm()"></select>
+        </div>
+
+        <div class="form-group">
+            <label>Выбрать команду:</label>
+            <select id="scoreTeamSelect" onchange="updateScoreForm()"></select>
+        </div>
+
+        <div class="form-group">
+            <label>Имя судьи:</label>
+            <input type="text" id="judgeName">
+        </div>
+
+        <div id="scoreInputs"></div>
+
+        <button onclick="saveScore()">Сохранить</button>
+        <button onclick="cancelScore()" class="secondary">Отменить</button>
+        <button onclick="showHistory()" class="secondary">История</button>
+        <div id="scoreWarning" class="warning hidden"></div>
+    </div>
+
+    <div id="sectionStandings" class="section hidden">
+        <h2>Результаты</h2>
+
+        <div id="eventInfoStandings" class="event-info"></div>
+
+        <div class="round-selector">
+            <label>Выбрать раунд:</label>
+            <select id="standingsRoundSelect" onchange="updateStandings()"></select>
+            <button onclick="openProjector('round')">Проектор (раунд)</button>
+        </div>
+
+        <div id="roundStandings"></div>
+
+        <h3>Общий зачёт</h3>
+        <button onclick="openProjector('overall')">Проектор (общий)</button>
+        <div id="overallStandings"></div>
+
+        <button onclick="exportCSV()">Экспорт CSV</button>
+    </div>
+
+    <div id="sectionSettings" class="section hidden">
+        <h2>Настройки</h2>
+
+        <div class="form-group">
+            <label>Новый пароль:</label>
+            <input type="password" id="newPassword">
+        </div>
+
+        <button onclick="changePassword()">Изменить пароль</button>
+        <button onclick="resetAll()" class="danger">Сбросить все данные</button>
+        <div id="settingsWarning" class="warning hidden"></div>
+    </div>
+</div>
+
+<div id="historyModal" class="modal">
+    <div class="modal-content">
+        <h2>История оценок</h2>
+        <div id="historyContent"></div>
+        <button onclick="closeHistory()">Закрыть</button>
+    </div>
+</div>
+
+<div id="projectorMode" class="projector-mode">
+    <button onclick="closeProjector()" class="close-btn">Закрыть</button>
+    <div id="projectorContent"></div>
+</div>
+
+<script>
+let state = {
+    password: 'admin',
+    event: null,
+    teams: [],
+    rounds: [],
+    scores: {},
+    history: []
+};
+
+function loadState() {
+    const saved = localStorage.getItem('quizState');
+    if (saved) {
+        state = JSON.parse(saved);
+    }
+}
+
+function saveState() {
+    localStorage.setItem('quizState', JSON.stringify(state));
+}
+
+function login() {
+    const input = document.getElementById('loginPassword').value;
+    if (input === state.password) {
+        document.getElementById('loginModal').classList.remove('active');
+        document.getElementById('mainApp').classList.remove('hidden');
+        document.getElementById('loginError').classList.add('hidden');
+        if (state.event) {
+            document.getElementById('btnScore').classList.remove('hidden');
+            document.getElementById('btnStandings').classList.remove('hidden');
+        }
+    } else {
+        document.getElementById('loginError').classList.remove('hidden');
+    }
+}
+
+function logout() {
+    document.getElementById('loginModal').classList.add('active');
+    document.getElementById('mainApp').classList.add('hidden');
+    document.getElementById('loginPassword').value = '';
+}
+
+function showSection(name) {
+    document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+
+    if (name === 'create') {
+        document.getElementById('sectionCreate').classList.remove('hidden');
+        if (state.event) {
+            loadEventForEdit();
+        }
+    } else if (name === 'score') {
+        document.getElementById('sectionScore').classList.remove('hidden');
+        loadScoreSection();
+    } else if (name === 'standings') {
+        document.getElementById('sectionStandings').classList.remove('hidden');
+        loadStandingsSection();
+    } else if (name === 'settings') {
+        document.getElementById('sectionSettings').classList.remove('hidden');
+    }
+}
+
+function addTeam() {
+    const input = document.getElementById('teamName');
+    const name = input.value.trim();
+    if (!name) return;
+
+    if (!state.teams.includes(name)) {
+        state.teams.push(name);
+        renderTeamsList();
+        input.value = '';
+    }
+}
+
+function removeTeam(name) {
+    state.teams = state.teams.filter(t => t !== name);
+    renderTeamsList();
+}
+
+function renderTeamsList() {
+    const list = document.getElementById('teamsList');
+    list.innerHTML = '';
+    state.teams.forEach(team => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+            <span>${team}</span>
+            <button class="small danger" onclick="removeTeam('${team}')">Удалить</button>
+        `;
+        list.appendChild(li);
+    });
+}
+
+function createQuizEvent() {
+    const name = document.getElementById('eventName').value.trim();
+    const roundsCount = parseInt(document.getElementById('roundsCount').value);
+    const warning = document.getElementById('createWarning');
+
+    if (!name) {
+        warning.textContent = 'Введите название события';
+        warning.classList.remove('hidden');
+        return;
+    }
+
+    if (roundsCount < 1 || !Number.isInteger(roundsCount)) {
+        warning.textContent = 'Количество раундов должно быть целым числом больше 0';
+        warning.classList.remove('hidden');
+        return;
+    }
+
+    if (state.teams.length === 0) {
+        warning.textContent = 'Добавьте хотя бы одну команду';
+        warning.classList.remove('hidden');
+        return;
+    }
+
+    state.event = { name, roundsCount };
+    state.rounds = [];
+    state.scores = {};
+    state.history = [];
+
+    for (let i = 0; i < roundsCount; i++) {
+        state.rounds.push({ number: i + 1, categories: [] });
+    }
+
+    saveState();
+    warning.classList.add('hidden');
+
+    document.getElementById('btnScore').classList.remove('hidden');
+    document.getElementById('btnStandings').classList.remove('hidden');
+
+    showRoundsSetup();
+}
+
+function showRoundsSetup() {
+    document.getElementById('sectionCreate').classList.add('hidden');
+    document.getElementById('sectionRounds').classList.remove('hidden');
+
+    const container = document.getElementById('roundsSetup');
+    container.innerHTML = '';
+
+    state.rounds.forEach((round, idx) => {
+        const div = document.createElement('div');
+        div.className = 'form-group';
+        div.innerHTML = `
+            <h3>Раунд ${round.number}</h3>
+            <div id="categoriesRound${idx}"></div>
+            <div class="category-input">
+                <input type="text" id="catName${idx}" placeholder="Название категории">
+                <input type="number" id="catMax${idx}" placeholder="Макс баллы (опц.)" min="0" style="width: 180px;">
+                <button onclick="addCategory(${idx})">Добавить</button>
+            </div>
+        `;
+        container.appendChild(div);
+        renderCategories(idx);
+    });
+
+    const btnDiv = document.createElement('div');
+    btnDiv.innerHTML = '<button onclick="finishRoundsSetup()">Завершить настройку</button>';
+    container.appendChild(btnDiv);
+}
+
+function addCategory(roundIdx) {
+    const nameInput = document.getElementById(`catName${roundIdx}`);
+    const maxInput = document.getElementById(`catMax${roundIdx}`);
+
+    const name = nameInput.value.trim();
+    if (!name) return;
+
+    const maxPoints = maxInput.value ? parseInt(maxInput.value) : null;
+
+    state.rounds[roundIdx].categories.push({ name, maxPoints });
+    nameInput.value = '';
+    maxInput.value = '';
+    renderCategories(roundIdx);
+}
+
+function removeCategory(roundIdx, catIdx) {
+    state.rounds[roundIdx].categories.splice(catIdx, 1);
+    renderCategories(roundIdx);
+}
+
+function renderCategories(roundIdx) {
+    const container = document.getElementById(`categoriesRound${roundIdx}`);
+    const cats = state.rounds[roundIdx].categories;
+
+    if (cats.length === 0) {
+        container.innerHTML = '<p>Категории не добавлены</p>';
+        return;
+    }
+
+    const ul = document.createElement('ul');
+    ul.className = 'categories-list';
+
+    cats.forEach((cat, idx) => {
+        const li = document.createElement('li');
+        const maxText = cat.maxPoints !== null ? ` (макс: ${cat.maxPoints})` : '';
+        li.innerHTML = `
+            <span>${cat.name}${maxText}</span>
+            <button class="small danger" onclick="removeCategory(${roundIdx}, ${idx})">Удалить</button>
+        `;
+        ul.appendChild(li);
+    });
+
+    container.innerHTML = '';
+    container.appendChild(ul);
+}
+
+function finishRoundsSetup() {
+    saveState();
+    document.getElementById('sectionRounds').classList.add('hidden');
+    showSection('score');
+}
+
+function loadEventForEdit() {
+    if (!state.event) return;
+
+    document.getElementById('eventName').value = state.event.name;
+    document.getElementById('roundsCount').value = state.event.roundsCount;
+    renderTeamsList();
+}
+
+function loadScoreSection() {
+    if (!state.event) return;
+
+    const info = document.getElementById('eventInfoScore');
+    info.innerHTML = `<p><strong>Событие:</strong> ${state.event.name}</p>`;
+
+    const roundSelect = document.getElementById('scoreRoundSelect');
+    roundSelect.innerHTML = '';
+    state.rounds.forEach((round, idx) => {
+        const opt = document.createElement('option');
+        opt.value = idx;
+        opt.textContent = `Раунд ${round.number}`;
+        roundSelect.appendChild(opt);
+    });
+
+    const teamSelect = document.getElementById('scoreTeamSelect');
+    teamSelect.innerHTML = '';
+    state.teams.forEach(team => {
+        const opt = document.createElement('option');
+        opt.value = team;
+        opt.textContent = team;
+        teamSelect.appendChild(opt);
+    });
+
+    updateScoreForm();
+}
+
+function updateScoreForm() {
+    const roundIdx = parseInt(document.getElementById('scoreRoundSelect').value);
+    const team = document.getElementById('scoreTeamSelect').value;
+    const container = document.getElementById('scoreInputs');
+
+    if (!state.rounds[roundIdx] || !team) {
+        container.innerHTML = '';
+        return;
+    }
+
+    const categories = state.rounds[roundIdx].categories;
+    container.innerHTML = '';
+
+    const key = `${roundIdx}_${team}`;
+    const currentScores = state.scores[key] || {};
+
+    categories.forEach((cat, idx) => {
+        const div = document.createElement('div');
+        div.className = 'score-input-row';
+
+        const maxText = cat.maxPoints !== null ? ` (макс: ${cat.maxPoints})` : '';
+        const currentValue = currentScores[cat.name] !== undefined ? currentScores[cat.name] : '';
+
+        div.innerHTML = `
+            <label>${cat.name}${maxText}:</label>
+            <input type="number" id="score${idx}" min="0" value="${currentValue}">
+            <div class="btn-group">
+                <button class="small" onclick="adjustScore(${idx}, 1)">+1</button>
+                <button class="small" onclick="adjustScore(${idx}, -1)">-1</button>
+            </div>
+        `;
+        container.appendChild(div);
+    });
+}
+
+function adjustScore(idx, delta) {
+    const input = document.getElementById(`score${idx}`);
+    const current = parseInt(input.value) || 0;
+    const newValue = Math.max(0, current + delta);
+    input.value = newValue;
+}
+
+function saveScore() {
+    const roundIdx = parseInt(document.getElementById('scoreRoundSelect').value);
+    const team = document.getElementById('scoreTeamSelect').value;
+    const judge = document.getElementById('judgeName').value.trim();
+    const warning = document.getElementById('scoreWarning');
+
+    if (!judge) {
+        warning.textContent = 'Введите имя судьи';
+        warning.classList.remove('hidden');
+        return;
+    }
+
+    const categories = state.rounds[roundIdx].categories;
+    const scores = {};
+
+    for (let i = 0; i < categories.length; i++) {
+        const input = document.getElementById(`score${i}`);
+        const value = parseInt(input.value);
+
+        if (isNaN(value) || value < 0 || !Number.isInteger(value)) {
+            warning.textContent = `Баллы для "${categories[i].name}" должны быть целым числом >= 0`;
+            warning.classList.remove('hidden');
+            return;
+        }
+
+        if (categories[i].maxPoints !== null && value > categories[i].maxPoints) {
+            warning.textContent = `Баллы для "${categories[i].name}" не могут превышать ${categories[i].maxPoints}`;
+            warning.classList.remove('hidden');
+            return;
+        }
+
+        scores[categories[i].name] = value;
+    }
+
+    const key = `${roundIdx}_${team}`;
+    state.scores[key] = scores;
+
+    state.history.push({
+        timestamp: new Date().toISOString(),
+        judge,
+        round: roundIdx + 1,
+        team,
+        scores
+    });
+
+    saveState();
+    warning.classList.add('hidden');
+
+    // Показываем сообщение об успешном сохранении
+    warning.textContent = 'Оценки успешно сохранены';
+    warning.classList.remove('hidden');
+    warning.style.background = '#d4edda';
+    warning.style.borderColor = '#c3e6cb';
+    warning.style.color = '#155724';
+
+    setTimeout(() => {
+        warning.classList.add('hidden');
+        warning.style.background = '';
+        warning.style.borderColor = '';
+        warning.style.color = '';
+    }, 3000);
+}
+
+function cancelScore() {
+    const container = document.getElementById('scoreInputs');
+    const inputs = container.querySelectorAll('input[type="number"]');
+    inputs.forEach(input => input.value = '');
+    document.getElementById('judgeName').value = '';
+    document.getElementById('scoreWarning').classList.add('hidden');
+}
+
+function showHistory() {
+    const team = document.getElementById('scoreTeamSelect').value;
+    const entries = state.history.filter(h => h.team === team);
+
+    const content = document.getElementById('historyContent');
+    content.innerHTML = '';
+
+    if (entries.length === 0) {
+        content.innerHTML = '<p>История пуста</p>';
+    } else {
+        entries.reverse().forEach(entry => {
+            const div = document.createElement('div');
+            div.className = 'history-entry';
+
+            const date = new Date(entry.timestamp);
+            const scoresText = Object.entries(entry.scores)
+                .map(([cat, val]) => `${cat}: ${val}`)
+                .join(', ');
+
+            div.innerHTML = `
+                <p><strong>Раунд ${entry.round}</strong></p>
+                <p>Судья: ${entry.judge}</p>
+                <p>Время: ${date.toLocaleString('ru-RU')}</p>
+                <p>Баллы: ${scoresText}</p>
+            `;
+            content.appendChild(div);
+        });
+    }
+
+    document.getElementById('historyModal').classList.add('active');
+}
+
+function closeHistory() {
+    document.getElementById('historyModal').classList.remove('active');
+}
+
+function loadStandingsSection() {
+    if (!state.event) return;
+
+    const info = document.getElementById('eventInfoStandings');
+    info.innerHTML = `<p><strong>Событие:</strong> ${state.event.name}</p>`;
+
+    const roundSelect = document.getElementById('standingsRoundSelect');
+    roundSelect.innerHTML = '';
+    state.rounds.forEach((round, idx) => {
+        const opt = document.createElement('option');
+        opt.value = idx;
+        opt.textContent = `Раунд ${round.number}`;
+        roundSelect.appendChild(opt);
+    });
+
+    updateStandings();
+}
+
+function updateStandings() {
+    const roundIdx = parseInt(document.getElementById('standingsRoundSelect').value);
+
+    const roundStandings = calculateRoundStandings(roundIdx);
+    renderStandings('roundStandings', roundStandings, `Раунд ${roundIdx + 1}`);
+
+    const overallStandings = calculateOverallStandings();
+    renderStandings('overallStandings', overallStandings, 'Общий зачёт');
+}
+
+function calculateRoundStandings(roundIdx) {
+    const standings = [];
+
+    state.teams.forEach(team => {
+        const key = `${roundIdx}_${team}`;
+        const scores = state.scores[key] || {};
+        const total = Object.values(scores).reduce((sum, val) => sum + val, 0);
+        standings.push({ team, total });
+    });
+
+    standings.sort((a, b) => b.total - a.total);
+
+    let place = 1;
+    standings.forEach((item, idx) => {
+        if (idx > 0 && item.total < standings[idx - 1].total) {
+            place = idx + 1;
+        }
+        item.place = place;
+    });
+
+    return standings;
+}
+
+function calculateOverallStandings() {
+    const totals = {};
+
+    state.teams.forEach(team => {
+        totals[team] = 0;
+    });
+
+    state.rounds.forEach((round, idx) => {
+        state.teams.forEach(team => {
+            const key = `${idx}_${team}`;
+            const scores = state.scores[key] || {};
+            const roundTotal = Object.values(scores).reduce((sum, val) => sum + val, 0);
+            totals[team] += roundTotal;
+        });
+    });
+
+    const standings = Object.entries(totals).map(([team, total]) => ({ team, total }));
+    standings.sort((a, b) => b.total - a.total);
+
+    let place = 1;
+    standings.forEach((item, idx) => {
+        if (idx > 0 && item.total < standings[idx - 1].total) {
+            place = idx + 1;
+        }
+        item.place = place;
+    });
+
+    return standings;
+}
+
+function renderStandings(containerId, standings, title) {
+    const container = document.getElementById(containerId);
+
+    if (standings.length === 0) {
+        container.innerHTML = '<p>Нет данных</p>';
+        return;
+    }
+
+    let html = `<h3>${title}</h3><table><thead><tr><th>Место</th><th>Команда</th><th>Баллы</th></tr></thead><tbody>`;
+
+    standings.forEach(item => {
+        html += `<tr><td>${item.place}</td><td>${item.team}</td><td>${item.total}</td></tr>`;
+    });
+
+    html += '</tbody></table>';
+    container.innerHTML = html;
+}
+
+function openProjector(mode) {
+    const projector = document.getElementById('projectorMode');
+    const content = document.getElementById('projectorContent');
+
+    if (mode === 'round') {
+        const roundIdx = parseInt(document.getElementById('standingsRoundSelect').value);
+        const standings = calculateRoundStandings(roundIdx);
+        renderProjectorStandings(content, standings, `Раунд ${roundIdx + 1}`);
+    } else {
+        const standings = calculateOverallStandings();
+        renderProjectorStandings(content, standings, 'Общий зачёт');
+    }
+
+    projector.classList.add('active');
+    if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen();
+    }
+}
+
+function closeProjector() {
+    document.getElementById('projectorMode').classList.remove('active');
+    if (document.exitFullscreen) {
+        document.exitFullscreen();
+    }
+}
+
+function renderProjectorStandings(container, standings, title) {
+    let html = `<h1>${state.event.name}</h1><h1>${title}</h1><table><thead><tr><th>Место</th><th>Команда</th><th>Баллы</th></tr></thead><tbody>`;
+
+    standings.forEach(item => {
+        html += `<tr><td>${item.place}</td><td>${item.team}</td><td>${item.total}</td></tr>`;
+    });
+
+    html += '</tbody></table>';
+    container.innerHTML = html;
+}
+
+function exportCSV() {
+    let csv = 'Команда,Раунд,Категория,Баллы\n';
+
+    state.rounds.forEach((round, roundIdx) => {
+        state.teams.forEach(team => {
+            const key = `${roundIdx}_${team}`;
+            const scores = state.scores[key] || {};
+
+            round.categories.forEach(cat => {
+                const score = scores[cat.name] || 0;
+                csv += `"${team}",${round.number},"${cat.name}",${score}\n`;
+            });
+        });
+    });
+
+    csv += '\nОбщий зачёт\n';
+    csv += 'Место,Команда,Баллы\n';
+
+    const overall = calculateOverallStandings();
+    overall.forEach(item => {
+        csv += `${item.place},"${item.team}",${item.total}\n`;
+    });
+
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `${state.event.name}_results.csv`;
+    link.click();
+}
+
+function changePassword() {
+    const newPassword = document.getElementById('newPassword').value;
+    const warning = document.getElementById('settingsWarning');
+
+    if (!newPassword) {
+        warning.textContent = 'Введите новый пароль';
+        warning.classList.remove('hidden');
+        return;
+    }
+
+    state.password = newPassword;
+    saveState();
+
+    warning.textContent = 'Пароль успешно изменён';
+    warning.classList.remove('hidden');
+    warning.style.background = '#d4edda';
+    warning.style.borderColor = '#c3e6cb';
+    warning.style.color = '#155724';
+
+    document.getElementById('newPassword').value = '';
+
+    setTimeout(() => {
+        warning.classList.add('hidden');
+        warning.style.background = '';
+        warning.style.borderColor = '';
+        warning.style.color = '';
+    }, 3000);
+}
+
+function resetAll() {
+    if (confirm('Вы уверены? Все данные будут удалены.')) {
+        localStorage.clear();
+        location.reload();
+    }
+}
+
+loadState();
+</script>
+
+</body>
+</html>
